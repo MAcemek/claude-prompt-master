@@ -1,6 +1,6 @@
 {
   "name": "prompt-master",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A Prompt Master button beside the message box that rewrites your rough draft into a detailed, specific prompt (with Haiku) before you send it",
   "types": "./types/index.d.ts"
 }

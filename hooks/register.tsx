@@ -326,6 +326,7 @@ export const register: Register = on => {
             {hasUndo && <Button key="changes" label={state.isOpen ? 'Hide changes' : 'What changed'} onPress={() => showChanges($, items[0], !state.isOpen)} />}
           </Box>
         )}
+        {hasPacer && isBusy && <Text dimColor>Prompt Master: rewriting…</Text>}
         {shown && !isBusy && <Text dimColor>{shown}</Text>}
         {state.isOpen && hasUndo && state.lines.map((line, index) => <Text key={String(index)} dimColor={line === ''}>{line || ' '}</Text>)}
       </Box>
