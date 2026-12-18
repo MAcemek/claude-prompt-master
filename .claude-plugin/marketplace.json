@@ -1,0 +1,5 @@
+{
+  "name": "prompt-master",
+  "owner": { "name": "MAcemek" },
+  "plugins": [{ "name": "prompt-master", "source": "./", "description": "A Prompt Master button for Claude Code that rewrites your rough draft into a clear, specific prompt before you send it." }]
+}
