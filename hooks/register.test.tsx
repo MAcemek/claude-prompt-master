@@ -222,3 +222,15 @@ test('the library saves a prompt and brings it back', async ($, on) => {
   expect(used.text).toContain('message box')
   expect(state.box).toContain('security problems')
 })
+
+test('with Pacer installed, Pacer can ask for the state and run Undo', async ($, on) => {
+  const state = setup(on, 'make the checkout page faster please')
+  on('model.complete', () => ({ value: { isAnswered: true, text: 'Make checkout faster.', usage: USAGE } }))
+  expect((await $.command.run({ command: 'prompt-master', args: 'state' } as never)).text).toBe('idle')
+  await $.command.run({ command: 'prompt-master', args: '' } as never)
+  expect(state.box).toBe('Make checkout faster.')
+  expect((await $.command.run({ command: 'prompt-master', args: 'state' } as never)).text).toBe('undo')
+  await $.command.run({ command: 'prompt-master', args: 'undo' } as never)
+  expect(state.box).toBe('make the checkout page faster please')
+  expect((await $.command.run({ command: 'prompt-master', args: 'state' } as never)).text).toBe('idle')
+})

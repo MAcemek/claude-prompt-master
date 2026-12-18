@@ -188,6 +188,18 @@ export const register: Register = on => {
 
       return { text: 'Prompt Master: see the message box.' }
     }
+    // Used by Pacer's row, which carries the buttons when both are installed.
+    if (sub === 'state') return { text: (await read($, status)) === 'working' ? 'busy' : (await read($, history)).length ? 'undo' : 'idle' }
+    if (sub === 'undo') {
+      await undo($)
+
+      return { text: 'Prompt Master: see the message box.' }
+    }
+    if (sub === 'changes') {
+      await showChanges($, (await read($, history))[0], !(await read($, panel)).isOpen)
+
+      return { text: 'Prompt Master: see the changes above the message box.' }
+    }
     if (sub === 'settings') return { text: await settings($) }
     if (sub === 'style') {
       const wanted = rest.toLowerCase() as Style
@@ -290,26 +302,30 @@ export const register: Register = on => {
     // With Pacer installed its row carries the Prompt Master button; this row then only shows what is needed.
     const commands = await $.command.list().catch(() => [])
     const hasPacer = commands.some(one => one.name === 'pacer')
-    if (hasPacer && !isBusy && !hasUndo && !shown) return next(e)
+    // With Pacer the buttons are in its row, so this row only shows the changes panel and the hint.
+    const hasPanel = hasUndo && state.isOpen
+    if (hasPacer && !isBusy && !hasPanel && !shown) return next(e)
 
     return (
       <Box flexDirection="column">
-        <Box flexDirection="row" gap={1}>
-          {(!hasPacer || isBusy) && <Button key="rewrite" label={isBusy ? 'Rewriting…' : 'Prompt Master'} onPress={() => rewriteBox($)} />}
-          {!isBusy && (
-            <Button
-              key="style"
-              label={`Style: ${STYLE_NAMES[current]}`}
-              onPress={async () => {
-                const wanted = nextStyle(await read($, style))
-                await update($, style, () => wanted)
-                await $.store.set('style', wanted)
-              }}
-            />
-          )}
-          {hasUndo && <Button key="undo" label="Undo" onPress={() => undo($)} />}
-          {hasUndo && <Button key="changes" label={state.isOpen ? 'Hide changes' : 'What changed'} onPress={() => showChanges($, items[0], !state.isOpen)} />}
-        </Box>
+        {!hasPacer && (
+          <Box flexDirection="row" gap={1}>
+            <Button key="rewrite" label={isBusy ? 'Rewriting…' : 'Prompt Master'} onPress={() => rewriteBox($)} />
+            {!isBusy && (
+              <Button
+                key="style"
+                label={`Style: ${STYLE_NAMES[current]}`}
+                onPress={async () => {
+                  const wanted = nextStyle(await read($, style))
+                  await update($, style, () => wanted)
+                  await $.store.set('style', wanted)
+                }}
+              />
+            )}
+            {hasUndo && <Button key="undo" label="Undo" onPress={() => undo($)} />}
+            {hasUndo && <Button key="changes" label={state.isOpen ? 'Hide changes' : 'What changed'} onPress={() => showChanges($, items[0], !state.isOpen)} />}
+          </Box>
+        )}
         {shown && !isBusy && <Text dimColor>{shown}</Text>}
         {state.isOpen && hasUndo && state.lines.map((line, index) => <Text key={String(index)} dimColor={line === ''}>{line || ' '}</Text>)}
       </Box>
