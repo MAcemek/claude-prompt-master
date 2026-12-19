@@ -58,3 +58,18 @@ export const clip = (text: string, size = 60): string => {
 }
 
 export const nextStyle = (style: Style): Style => STYLES[(STYLES.indexOf(style) + 1) % STYLES.length] ?? 'detailed'
+
+/** Pacer's Compact button puts this in a compaction's instructions to ask for a Haiku summary. */
+export const HAIKU_MARKER = '[pacer:haiku-compact]'
+
+export const SUMMARY_SYSTEM = `You summarise a long coding conversation so work can continue from the summary alone. Write in the first person plural ("we"). Keep: the goal, decisions made and why, files created or changed (with paths), commands and their results that matter, errors and fixes, the current state, and exactly what is left to do. Drop pleasantries and dead ends. Be specific and compact. Reply with the summary only.`
+
+/** The conversation as plain text for the summariser; the newest part is kept if it is too long. */
+export const transcriptText = (messages: readonly { role: string; text: string; toolUses?: readonly unknown[] }[]): string => {
+  const lines = messages.map(one => `${one.role === 'user' ? 'User' : 'Claude'}: ${one.text.trim()}${one.toolUses?.length ? ` [used ${one.toolUses.length} tool${one.toolUses.length === 1 ? '' : 's'}]` : ''}`)
+  const joined = lines.join('\n\n')
+  const cap = 300_000
+  if (joined.length <= cap) return joined
+
+  return `${lines[0] ?? ''}\n\n[... the middle of the conversation was left out to fit ...]\n\n${joined.slice(-cap)}`
+}

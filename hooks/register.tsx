@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Panel, Rewrite, Status, Style } from '../types'
-import { STYLES, STYLE_NAMES, SYSTEM, changesOf, clip, isDetailed, isVague, nextStyle, split } from './logic'
+import { HAIKU_MARKER, STYLES, STYLE_NAMES, SUMMARY_SYSTEM, SYSTEM, changesOf, clip, isDetailed, isVague, nextStyle, split, transcriptText } from './logic'
 
 const MODEL = 'haiku'
 const KEEP = 5
@@ -270,6 +270,21 @@ export const register: Register = on => {
         : `Rewritten prompt:\n\n${result.text}`,
     }
   })
+
+  // Pacer's Compact button asks for a Haiku-written summary by putting a marker in the instructions.
+  on('session.compact', async ($, e, next) => {
+    if (!e.instructions?.includes(HAIKU_MARKER)) return next(e)
+    const reply = await $.model.complete({
+      model: MODEL,
+      system: SUMMARY_SYSTEM,
+      prompt: `Summarise this conversation:\n\n<conversation>\n${transcriptText(e.messages ?? [])}\n</conversation>`,
+      maxTokens: 4000,
+      timeoutMs: 120000,
+    })
+    if (!reply.isAnswered || !reply.text.trim()) return { skip: 'Haiku could not write the summary, so nothing was changed' }
+
+    return { messages: [{ role: 'user' as const, text: `Summary of our conversation so far (written by Haiku to save usage):\n\n${reply.text.trim()}`, toolUses: [] }] }
+  }).catch(($, e, next) => next(e))
 
   // A short, vague draft gets a quiet hint; nothing is ever changed or held.
   on('prompt.change', async ($, e, next) => {

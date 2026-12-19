@@ -25,6 +25,7 @@ Each rewrite is one small Haiku call and counts toward **your own** Claude usage
 - **Smart skips**: a too-short draft gets a hint instead of a model call; an already-detailed prompt is left alone (`/prompt-master force` overrides).
 - **Library**: `save <name>`, `list`, `use <name>`, `delete <name>`.
 - **Hint** under the box when your draft is very short.
+- **Haiku compaction for Pacer's Compact button**: when Pacer asks, Prompt Master writes the conversation summary with Haiku instead of your main model.
 - Works with [Pacer](https://github.com/MAcemek/claude-pacer): when both are installed the button lives in Pacer's row.
 
 ## Commands

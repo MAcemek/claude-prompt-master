@@ -234,3 +234,15 @@ test('with Pacer installed, Pacer can ask for the state and run Undo', async ($,
   expect(state.box).toBe('make the checkout page faster please')
   expect((await $.command.run({ command: 'prompt-master', args: 'state' } as never)).text).toBe('idle')
 })
+
+test('a compaction asked for by Pacer is summarised by Haiku', async ($, on) => {
+  let asked = ''
+  on('model.complete', (_: any, e: any) => {
+    asked = `${e.model}|${e.prompt}`
+
+    return { value: { isAnswered: true, text: 'We fixed the login page.', usage: USAGE } }
+  })
+  const out = await $.session.compact({ instructions: '[pacer:haiku-compact] Keep the goal.' } as never)
+  expect(asked).toContain('haiku|')
+  expect((out as any).messages[0].text).toContain('We fixed the login page.')
+})
