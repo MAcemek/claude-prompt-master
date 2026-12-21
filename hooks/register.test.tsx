@@ -173,9 +173,9 @@ test('an already detailed prompt is not rewritten unless forced', async ($, on) 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   await ui.press({ key: 'rewrite' })
   expect(state.calls).toHaveLength(0)
-  await ui.unmount()
-  await $.command.run({ command: 'prompt-master', args: 'force' } as never)
+  await ui.press({ key: 'rewrite' })
   expect(state.calls).toHaveLength(1)
+  await ui.unmount()
 })
 
 test('assumptions are split off the rewrite and shown', async ($, on) => {

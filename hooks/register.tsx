@@ -67,6 +67,8 @@ const showChanges = async ($: EngineInterface, entry: Rewrite | undefined, isOpe
   await update($, panel, old => ({ isOpen: isOpen ?? old.isOpen, lines }))
 }
 
+let detailedWarnedFor = ''
+
 const rewriteBox = async ($: EngineInterface, isForced = false) => {
   if ((await read($, status)) === 'working') return
   const box = await $.prompt.read()
@@ -81,10 +83,15 @@ const rewriteBox = async ($: EngineInterface, isForced = false) => {
     return
   }
   if (!isForced && isDetailed(box.text)) {
-    $.ui.toast('This prompt is already detailed, so it is fine to send as it is. (/prompt-master force rewrites it anyway.)')
+    // Second press on the same text means "yes, rewrite it anyway".
+    if (detailedWarnedFor !== box.text) {
+      detailedWarnedFor = box.text
+      $.ui.toast('This prompt is already detailed, so it is fine to send as it is. Press Prompt Master again to rewrite it anyway.')
 
-    return
+      return
+    }
   }
+  detailedWarnedFor = ''
 
   // Near the limit a short rewrite is kinder to your usage.
   const percent = await planPercent($)
